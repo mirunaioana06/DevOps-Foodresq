@@ -4,7 +4,6 @@ Acest document descrie mediul local containerizat pentru FoodResq.
 
 ## Servicii
 
-- `redis`: cache/queue Redis, port local `6379`
 - `backend`: API Java/Spring Boot, port local `8081`, port intern `8080`
 - `frontend`: aplicatie Next.js SSR, port local `8080`, port intern `3000`
 - `revproxy`: Nginx reverse proxy, port local `80`
@@ -57,6 +56,7 @@ Informatii gasite in repository-ul backend:
 - build container: `./mvnw clean package -DskipTests`
 - runtime: `java -jar app.jar`
 - port intern: `8080`
+- variabila port: `PORT=8080`
 - Swagger UI: `http://localhost:8081/swagger-ui.html`
 - OpenAPI JSON: `http://localhost:8081/v3/api-docs`
 
@@ -68,11 +68,14 @@ Variabile folosite in `podman-compose.yml`, citite din `.env`:
 - `APP_JWT_SECRET=...`
 - `APP_JWT_EXPIRATION_MS=86400000`
 - `CORS_ALLOWED_ORIGINS=http://localhost,http://localhost:8080,http://localhost:3000,https://foodresq-rouge.vercel.app`
+- `PORT=8080`
 
-## Informatii inca necesare de la backend
+## Confirmari backend
 
-- endpoint de healthcheck, daca exista
-- confirmare daca Redis mai este necesar in arhitectura curenta
+- baza de date ramane Neon PostgreSQL
+- backendul asculta pe `0.0.0.0:${PORT}`, iar local folosim `PORT=8080`
+- nu exista endpoint de healthcheck momentan; verificarea se face prin Swagger UI sau OpenAPI JSON
+- Redis nu este folosit in arhitectura curenta, deci nu este pornit in setupul principal
 
 ## Observatii
 
