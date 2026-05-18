@@ -1,19 +1,6 @@
 ﻿version: "3.8"
 
 services:
-  postgis:
-    image: postgis/postgis:16-3.4
-    container_name: foodresq-postgis
-    environment:
-      POSTGRES_USER: foodresq
-      POSTGRES_PASSWORD: foodresq123
-      POSTGRES_DB: foodresq
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgis-data:/var/lib/postgresql/data
-      - ./database/001_initial_schema.sql:/docker-entrypoint-initdb.d/init.sql
-
   redis:
     image: redis:7-alpine
     container_name: foodresq-redis
@@ -26,16 +13,15 @@ services:
       dockerfile: backend.Dockerfile
     container_name: foodresq-backend
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgis:5432/foodresq
-      SPRING_DATASOURCE_USERNAME: foodresq
-      SPRING_DATASOURCE_PASSWORD: foodresq123
-      APP_JWT_SECRET: ZGV2LW9ubHktY2hhbmdlLW1lLWluLXByb2R1Y3Rpb24tcGxlYXNlLXVzZS1hLWxvbmctc2VjcmV0
-      APP_JWT_EXPIRATION_MS: 86400000
-      CORS_ALLOWED_ORIGINS: http://localhost,http://localhost:8080,http://localhost:3000,https://foodresq-rouge.vercel.app
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      APP_JWT_SECRET: ${APP_JWT_SECRET}
+      APP_JWT_EXPIRATION_MS: ${APP_JWT_EXPIRATION_MS:-86400000}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:8080,http://localhost:3000,https://foodresq-rouge.vercel.app}
     ports:
       - "8081:8080"
     depends_on:
-      - postgis
       - redis
 
   frontend:
@@ -62,6 +48,3 @@ services:
     depends_on:
       - backend
       - frontend
-
-volumes:
-  postgis-data:
